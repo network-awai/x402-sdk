@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerResourceEndpoint {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    acceptsProofs: {
-      displayName: 'AcceptsProofs';
+    baseAmount: {
+      displayName: 'BaseAmount';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,17 +53,41 @@ export namespace registerResourceEndpoint {
       nullable: false;
       type: 'string';
     };
-    registeredAt: {
-      displayName: 'RegisteredAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    requiresPayment: {
-      displayName: 'RequiresPayment';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    requestId: {
+      displayName: 'RequestId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    supportedSchemes: {
+      displayName: 'SupportedSchemes';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,10 +110,12 @@ export namespace registerResourceEndpoint {
   };
 
   /**
-   * Registers a new resource endpoint that participates in the x402 payment flow.
+   * Registers a new HTTP resource endpoint for x402 payment negotiation.
    */
   export interface Params {
-    readonly acceptsProofs: ActionParam.PrimitiveType<'boolean'>;
+    readonly baseAmount?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -95,9 +127,17 @@ export namespace registerResourceEndpoint {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly requiresPayment: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registeredAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly requestId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly supportedSchemes?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +149,7 @@ export namespace registerResourceEndpoint {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new resource endpoint that participates in the x402 payment flow.
+     * Registers a new HTTP resource endpoint for x402 payment negotiation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerResourceEndpoint.Params,
@@ -124,20 +164,25 @@ export namespace registerResourceEndpoint {
 }
 
 /**
- * Registers a new resource endpoint that participates in the x402 payment flow.
+ * Registers a new HTTP resource endpoint for x402 payment negotiation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} acceptsProofs
+ * @param {ActionParam.PrimitiveType<"double">} [baseAmount]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} endpointId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
- * @param {ActionParam.PrimitiveType<"boolean">} requiresPayment
+ * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} registeredAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [requestId]
+ * @param {ActionParam.PrimitiveType<"string">} [supportedSchemes]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} url
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +190,7 @@ export namespace registerResourceEndpoint {
 export interface registerResourceEndpoint extends ActionDefinition<registerResourceEndpoint.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerResourceEndpoint';
-    description: 'Registers a new resource endpoint that participates in the x402 payment flow.';
+    description: 'Registers a new HTTP resource endpoint for x402 payment negotiation.';
     displayName: 'Register Resource Endpoint';
     modifiedEntities: {
       ResourceEndpoint: {

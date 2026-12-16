@@ -14,7 +14,13 @@ export namespace submitPaymentRequest {
     agentId: {
       displayName: 'AgentId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -29,10 +35,10 @@ export namespace submitPaymentRequest {
       nullable: false;
       type: 'boolean';
     };
-    endpointId: {
-      displayName: 'EndpointId';
+    endpointUrl: {
+      displayName: 'EndpointUrl';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     executionMode: {
@@ -53,17 +59,41 @@ export namespace submitPaymentRequest {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     requestId: {
       displayName: 'RequestId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    targetUrl: {
-      displayName: 'TargetUrl';
+    retryCount: {
+      displayName: 'RetryCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    status: {
+      displayName: 'Status';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    submittedAt: {
+      displayName: 'SubmittedAt';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,16 +110,18 @@ export namespace submitPaymentRequest {
   };
 
   /**
-   * Creates a new payment request from an agent targeting a resource endpoint.
+   * Creates a new payment request targeting a resource endpoint, initiating the 402 negotiation flow.
    */
   export interface Params {
-    readonly agentId: ActionParam.PrimitiveType<'string'>;
+    readonly agentId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly endpointId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly endpointUrl: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -97,9 +129,17 @@ export namespace submitPaymentRequest {
 
     readonly httpMethod: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly requestId: ActionParam.PrimitiveType<'string'>;
 
-    readonly targetUrl: ActionParam.PrimitiveType<'string'>;
+    readonly retryCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly status?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly submittedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +149,7 @@ export namespace submitPaymentRequest {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new payment request from an agent targeting a resource endpoint.
+     * Creates a new payment request targeting a resource endpoint, initiating the 402 negotiation flow.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: submitPaymentRequest.Params,
@@ -124,28 +164,33 @@ export namespace submitPaymentRequest {
 }
 
 /**
- * Creates a new payment request from an agent targeting a resource endpoint.
+ * Creates a new payment request targeting a resource endpoint, initiating the 402 negotiation flow.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} agentId
+ * @param {ActionParam.PrimitiveType<"string">} [agentId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [endpointId]
+ * @param {ActionParam.PrimitiveType<"string">} endpointUrl
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} httpMethod
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} requestId
- * @param {ActionParam.PrimitiveType<"string">} targetUrl
+ * @param {ActionParam.PrimitiveType<"integer">} [retryCount]
+ * @param {ActionParam.PrimitiveType<"string">} [status]
+ * @param {ActionParam.PrimitiveType<"timestamp">} submittedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface submitPaymentRequest extends ActionDefinition<submitPaymentRequest.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'submitPaymentRequest';
-    description: 'Creates a new payment request from an agent targeting a resource endpoint.';
+    description: 'Creates a new payment request targeting a resource endpoint, initiating the 402 negotiation flow.';
     displayName: 'Submit Payment Request';
     modifiedEntities: {
       PaymentRequest: {

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PaymentProof } from './PaymentProof.js';
+import type { PaymentRequest } from './PaymentRequest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,45 @@ import type {
 
 export namespace RetryAttempt {
   export type PropertyKeys =
+    | 'attemptId'
     | 'attemptNumber'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executedAt'
     | 'executionMode'
     | 'governanceStatus'
-    | 'proofId'
-    | 'responseStatus'
-    | 'retryId'
-    | 'succeeded'
+    | 'ontologyVerificationState'
+    | 'outcome'
+    | 'repositoryAnchorId'
+    | 'requestId'
+    | 'responseCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly authorizedRetry: $SingleLinkAccessor<PaymentProof>;
+    readonly request: $SingleLinkAccessor<PaymentRequest>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'AttemptId'
+     */
+    readonly attemptId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'AttemptNumber'
      */
     readonly attemptNumber: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +89,33 @@ export namespace RetryAttempt {
     /**
      *   property status: active
      *
-     *   display name: 'ProofId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly proofId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResponseStatus'
+     *   display name: 'Outcome'
      */
-    readonly responseStatus: $PropType['integer'] | undefined;
+    readonly outcome: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RetryId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly retryId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Succeeded'
+     *   display name: 'RequestId'
      */
-    readonly succeeded: $PropType['boolean'] | undefined;
+    readonly requestId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResponseCode'
+     */
+    readonly responseCode: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +149,16 @@ export interface RetryAttempt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'RetryAttempt';
-  primaryKeyApiName: 'retryId';
+  primaryKeyApiName: 'attemptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: RetryAttempt.ObjectSet;
     props: RetryAttempt.Props;
     linksType: RetryAttempt.Links;
     strictProps: RetryAttempt.StrictProps;
-    requiredProps: 'retryId';
+    requiredProps: 'attemptId';
     apiName: 'RetryAttempt';
-    description: 'A single retry of a payment request after receiving 402 terms and attaching a payment proof.';
+    description: 'A single retry of a payment request after initial 402 handling.';
     displayName: 'Retry Attempt';
     icon: {
       type: 'blueprint';
@@ -146,24 +167,36 @@ export interface RetryAttempt extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authorizedRetry: $ObjectMetadata.Link<PaymentProof, false>;
+      request: $ObjectMetadata.Link<PaymentRequest, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'retryId';
+    primaryKeyApiName: 'attemptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AttemptId'
+       */
+      attemptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'AttemptNumber'
        */
       attemptNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +230,33 @@ export interface RetryAttempt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProofId'
+       *   display name: 'OntologyVerificationState'
        */
-      proofId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResponseStatus'
+       *   display name: 'Outcome'
        */
-      responseStatus: $PropertyDef<'integer', 'nullable', 'single'>;
+      outcome: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RetryId'
+       *   display name: 'RepositoryAnchorId'
        */
-      retryId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Succeeded'
+       *   display name: 'RequestId'
        */
-      succeeded: $PropertyDef<'boolean', 'nullable', 'single'>;
+      requestId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResponseCode'
+       */
+      responseCode: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface RetryAttempt extends $ObjectTypeDefinition {
     };
     rid: 'ri.RetryAttempt';
     status: 'ACTIVE';
-    titleProperty: 'retryId';
+    titleProperty: 'attemptId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const RetryAttempt = {
   type: 'object',
   apiName: 'RetryAttempt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'retryId',
+  primaryKeyApiName: 'attemptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.RetryAttempt',

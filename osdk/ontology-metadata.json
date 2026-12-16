@@ -2,7 +2,7 @@
   "actionTypes": {
     "execute-retry-attempt": {
       "apiName": "execute-retry-attempt",
-      "description": "Records a retry of the original request with the payment proof attached.",
+      "description": "Executes a retry of a payment request with the attached proof, recording the outcome.",
       "displayName": "Execute Retry Attempt",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "attemptId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "AttemptId",
+          "required": true,
+          "typeClasses": []
+        },
         "attemptNumber": {
           "dataType": {
             "type": "integer"
@@ -18,6 +27,15 @@
           "description": "",
           "displayName": "AttemptNumber",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -44,7 +62,7 @@
           },
           "description": "",
           "displayName": "ExecutedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "executionMode": {
@@ -109,40 +127,49 @@
             }
           }
         },
-        "proofId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProofId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "responseStatus": {
+        "outcome": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Outcome",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requestId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RequestId",
+          "required": false,
+          "typeClasses": []
+        },
+        "responseCode": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "ResponseStatus",
-          "required": true,
-          "typeClasses": []
-        },
-        "retryId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RetryId",
-          "required": true,
-          "typeClasses": []
-        },
-        "succeeded": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "Succeeded",
-          "required": true,
+          "displayName": "ResponseCode",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +196,7 @@
     },
     "issue-payment-terms": {
       "apiName": "issue-payment-terms",
-      "description": "Records the 402 response terms issued by a server in response to a payment request.",
+      "description": "Issues payment terms in response to a payment request, specifying accepted schemes and amounts.",
       "displayName": "Issue Payment Terms",
       "operations": [
         {
@@ -178,22 +205,22 @@
         }
       ],
       "parameters": {
-        "accepts": {
+        "acceptedSchemes": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Accepts",
-          "required": false,
+          "displayName": "AcceptedSchemes",
+          "required": true,
           "typeClasses": []
         },
-        "amount": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "Amount",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -202,15 +229,6 @@
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "currency": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Currency",
           "required": true,
           "typeClasses": []
         },
@@ -249,6 +267,15 @@
               }
             }
           }
+        },
+        "expiresAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ExpiresAt",
+          "required": false,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -291,16 +318,34 @@
           },
           "description": "",
           "displayName": "IssuedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "paymentMethod": {
+        "maxAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "MaxAmount",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PaymentMethod",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "requestId": {
@@ -345,7 +390,7 @@
     },
     "register-resource-endpoint": {
       "apiName": "register-resource-endpoint",
-      "description": "Registers a new resource endpoint that participates in the x402 payment flow.",
+      "description": "Registers a new HTTP resource endpoint for x402 payment negotiation.",
       "displayName": "Register Resource Endpoint",
       "operations": [
         {
@@ -354,13 +399,22 @@
         }
       ],
       "parameters": {
-        "acceptsProofs": {
+        "baseAmount": {
           "dataType": {
-            "type": "boolean"
+            "type": "double"
           },
           "description": "",
-          "displayName": "AcceptsProofs",
-          "required": true,
+          "displayName": "BaseAmount",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -452,22 +506,58 @@
             }
           }
         },
+        "isActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsActive",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "registeredAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "RegisteredAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
-        "requiresPayment": {
+        "requestId": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RequiresPayment",
-          "required": true,
+          "displayName": "RequestId",
+          "required": false,
+          "typeClasses": []
+        },
+        "supportedSchemes": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SupportedSchemes",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -503,7 +593,7 @@
     },
     "settle-payment-proof": {
       "apiName": "settle-payment-proof",
-      "description": "Records a cryptographic payment proof generated after settling the required amount.",
+      "description": "Records a settled payment proof and marks the associated payment request as paid.",
       "displayName": "Settle Payment Proof",
       "operations": [
         {
@@ -512,6 +602,24 @@
         }
       ],
       "parameters": {
+        "amount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "Amount",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -592,13 +700,13 @@
             }
           }
         },
-        "payloadHash": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PayloadHash",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "proofId": {
@@ -610,13 +718,22 @@
           "required": true,
           "typeClasses": []
         },
-        "scheme": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Scheme",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requestId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RequestId",
+          "required": false,
           "typeClasses": []
         },
         "settledAt": {
@@ -625,25 +742,16 @@
           },
           "description": "",
           "displayName": "SettledAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "signature": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Signature",
           "required": true,
           "typeClasses": []
         },
-        "termsId": {
+        "settlementHash": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TermsId",
-          "required": false,
+          "displayName": "SettlementHash",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -663,6 +771,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "verified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Verified",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.settle-payment-proof",
@@ -670,7 +787,7 @@
     },
     "submit-payment-request": {
       "apiName": "submit-payment-request",
-      "description": "Creates a new payment request from an agent targeting a resource endpoint.",
+      "description": "Creates a new payment request targeting a resource endpoint, initiating the 402 negotiation flow.",
       "displayName": "Submit Payment Request",
       "operations": [
         {
@@ -685,7 +802,16 @@
           },
           "description": "",
           "displayName": "AgentId",
-          "required": true,
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -706,13 +832,13 @@
           "required": true,
           "typeClasses": []
         },
-        "endpointId": {
+        "endpointUrl": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EndpointId",
-          "required": false,
+          "displayName": "EndpointUrl",
+          "required": true,
           "typeClasses": []
         },
         "executionMode": {
@@ -786,6 +912,24 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "requestId": {
           "dataType": {
             "type": "string"
@@ -795,12 +939,30 @@
           "required": true,
           "typeClasses": []
         },
-        "targetUrl": {
+        "retryCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RetryCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "status": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TargetUrl",
+          "displayName": "Status",
+          "required": false,
+          "typeClasses": []
+        },
+        "submittedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SubmittedAt",
           "required": true,
           "typeClasses": []
         },
@@ -829,117 +991,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/x402-sdk under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AgentIdentity": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -951,7 +1105,7 @@
           "apiName": "initiatedRequests",
           "cardinality": "MANY",
           "displayName": "initiatedRequests",
-          "linkTypeRid": "ri.AgentIdentity.agent-initiates-request.PaymentRequest",
+          "linkTypeRid": "ri.AgentIdentity.agent-initiated-request.PaymentRequest",
           "objectTypeApiName": "PaymentRequest",
           "status": "ACTIVE"
         }
@@ -960,7 +1114,7 @@
         "aliases": [],
         "apiName": "AgentIdentity",
         "datasources": [],
-        "description": "An AI agent that uses the x402 SDK to make payment-enabled requests.",
+        "description": "An AI agent identity that initiates payment requests and holds payment proofs.",
         "displayName": "Agent Identity",
         "icon": {
           "color": "#2D72D2",
@@ -982,12 +1136,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "agentName": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AgentName",
-            "rid": "ri.AgentIdentity.agentName",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AgentIdentity.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1000,6 +1154,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.AgentIdentity.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "displayName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DisplayName",
+            "rid": "ri.AgentIdentity.displayName",
             "status": {
               "type": "active"
             },
@@ -1042,12 +1208,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "language": {
+          "isActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsActive",
+            "rid": "ri.AgentIdentity.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Language",
-            "rid": "ri.AgentIdentity.language",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AgentIdentity.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1066,12 +1244,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sdkVersion": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SdkVersion",
-            "rid": "ri.AgentIdentity.sdkVersion",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AgentIdentity.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalRequests": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TotalRequests",
+            "rid": "ri.AgentIdentity.totalRequests",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalSettled": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TotalSettled",
+            "rid": "ri.AgentIdentity.totalSettled",
             "status": {
               "type": "active"
             },
@@ -1112,7 +1314,7 @@
     "PaymentProof": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1121,20 +1323,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceTerms",
+          "apiName": "request",
           "cardinality": "ONE",
-          "displayName": "sourceTerms",
-          "foreignKeyPropertyApiName": "termsId",
-          "linkTypeRid": "ri.PaymentTerms.terms-produce-proof.PaymentProof",
-          "objectTypeApiName": "PaymentTerms",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "authorizingProofs",
-          "cardinality": "MANY",
-          "displayName": "authorizingProofs",
-          "linkTypeRid": "ri.PaymentProof.proof-authorizes-retry.RetryAttempt",
-          "objectTypeApiName": "RetryAttempt",
+          "displayName": "request",
+          "foreignKeyPropertyApiName": "requestId",
+          "linkTypeRid": "ri.PaymentRequest.payment-request-has-proof.PaymentProof",
+          "objectTypeApiName": "PaymentRequest",
           "status": "ACTIVE"
         }
       ],
@@ -1142,7 +1336,7 @@
         "aliases": [],
         "apiName": "PaymentProof",
         "datasources": [],
-        "description": "A cryptographic proof of payment attached to a retried request as an authorization header.",
+        "description": "A cryptographic proof of payment settlement attached to a payment request.",
         "displayName": "Payment Proof",
         "icon": {
           "color": "#2D72D2",
@@ -1152,6 +1346,30 @@
         "pluralDisplayName": "",
         "primaryKey": "proofId",
         "properties": {
+          "amount": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "Amount",
+            "rid": "ri.PaymentProof.amount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PaymentProof.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1200,12 +1418,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "payloadHash": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PayloadHash",
-            "rid": "ri.PaymentProof.payloadHash",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PaymentProof.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1224,12 +1442,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "scheme": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Scheme",
-            "rid": "ri.PaymentProof.scheme",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PaymentProof.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requestId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RequestId",
+            "rid": "ri.PaymentProof.requestId",
             "status": {
               "type": "active"
             },
@@ -1248,24 +1478,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "signature": {
+          "settlementHash": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Signature",
-            "rid": "ri.PaymentProof.signature",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "termsId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TermsId",
-            "rid": "ri.PaymentProof.termsId",
+            "displayName": "SettlementHash",
+            "rid": "ri.PaymentProof.settlementHash",
             "status": {
               "type": "active"
             },
@@ -1295,6 +1513,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "verified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Verified",
+            "rid": "ri.PaymentProof.verified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.PaymentProof",
@@ -1306,7 +1536,7 @@
     "PaymentRequest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1315,29 +1545,62 @@
       },
       "linkTypes": [
         {
-          "apiName": "initiatingAgent",
-          "cardinality": "ONE",
-          "displayName": "initiatingAgent",
-          "foreignKeyPropertyApiName": "agentId",
-          "linkTypeRid": "ri.AgentIdentity.agent-initiates-request.PaymentRequest",
-          "objectTypeApiName": "AgentIdentity",
+          "apiName": "proofs",
+          "cardinality": "MANY",
+          "displayName": "proofs",
+          "linkTypeRid": "ri.PaymentRequest.payment-request-has-proof.PaymentProof",
+          "objectTypeApiName": "PaymentProof",
           "status": "ACTIVE"
         },
         {
-          "apiName": "receivedTerms",
+          "apiName": "terms",
           "cardinality": "MANY",
-          "displayName": "receivedTerms",
-          "linkTypeRid": "ri.PaymentRequest.request-receives-terms.PaymentTerms",
+          "displayName": "terms",
+          "linkTypeRid": "ri.PaymentRequest.payment-request-received-terms.PaymentTerms",
           "objectTypeApiName": "PaymentTerms",
           "status": "ACTIVE"
         },
         {
-          "apiName": "servingEndpoint",
-          "cardinality": "ONE",
-          "displayName": "servingEndpoint",
-          "foreignKeyPropertyApiName": "endpointId",
-          "linkTypeRid": "ri.ResourceEndpoint.endpoint-serves-request.PaymentRequest",
+          "apiName": "retryAttempts",
+          "cardinality": "MANY",
+          "displayName": "retryAttempts",
+          "linkTypeRid": "ri.PaymentRequest.payment-request-has-retry.RetryAttempt",
+          "objectTypeApiName": "RetryAttempt",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "requests",
+          "cardinality": "MANY",
+          "displayName": "requests",
+          "linkTypeRid": "ri.PaymentRequest.payment-request-targets-endpoint.ResourceEndpoint",
           "objectTypeApiName": "ResourceEndpoint",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "initiatingAgent",
+          "cardinality": "ONE",
+          "displayName": "initiatingAgent",
+          "foreignKeyPropertyApiName": "agentId",
+          "linkTypeRid": "ri.AgentIdentity.agent-initiated-request.PaymentRequest",
+          "objectTypeApiName": "AgentIdentity",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.x402-payment-protocol-to-repository-anchor.PaymentRequest",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.x402-payment-protocol-to-canonical-parent.PaymentRequest",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1345,7 +1608,7 @@
         "aliases": [],
         "apiName": "PaymentRequest",
         "datasources": [],
-        "description": "An HTTP request from an AI agent targeting a resource that may require payment via the 402 flow.",
+        "description": "An HTTP request that triggered a 402 response and initiated payment negotiation.",
         "displayName": "Payment Request",
         "icon": {
           "color": "#2D72D2",
@@ -1361,6 +1624,18 @@
             },
             "displayName": "AgentId",
             "rid": "ri.PaymentRequest.agentId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PaymentRequest.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1391,12 +1666,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "endpointId": {
+          "endpointUrl": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EndpointId",
-            "rid": "ri.PaymentRequest.endpointId",
+            "displayName": "EndpointUrl",
+            "rid": "ri.PaymentRequest.endpointUrl",
             "status": {
               "type": "active"
             },
@@ -1439,6 +1714,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PaymentRequest.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PaymentRequest.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "requestId": {
             "dataType": {
               "type": "string"
@@ -1451,12 +1750,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetUrl": {
+          "retryCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RetryCount",
+            "rid": "ri.PaymentRequest.retryCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetUrl",
-            "rid": "ri.PaymentRequest.targetUrl",
+            "displayName": "Status",
+            "rid": "ri.PaymentRequest.status",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "submittedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SubmittedAt",
+            "rid": "ri.PaymentRequest.submittedAt",
             "status": {
               "type": "active"
             },
@@ -1497,7 +1820,7 @@
     "PaymentTerms": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1506,20 +1829,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "originatingRequest",
+          "apiName": "requests",
           "cardinality": "ONE",
-          "displayName": "originatingRequest",
+          "displayName": "requests",
           "foreignKeyPropertyApiName": "requestId",
-          "linkTypeRid": "ri.PaymentRequest.request-receives-terms.PaymentTerms",
+          "linkTypeRid": "ri.PaymentRequest.payment-request-received-terms.PaymentTerms",
           "objectTypeApiName": "PaymentRequest",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "generatedProofs",
-          "cardinality": "MANY",
-          "displayName": "generatedProofs",
-          "linkTypeRid": "ri.PaymentTerms.terms-produce-proof.PaymentProof",
-          "objectTypeApiName": "PaymentProof",
           "status": "ACTIVE"
         }
       ],
@@ -1527,7 +1842,7 @@
         "aliases": [],
         "apiName": "PaymentTerms",
         "datasources": [],
-        "description": "The 402 response payload containing payment instructions returned by the server.",
+        "description": "Payment terms issued in a 402 response describing acceptable payment methods and amounts.",
         "displayName": "Payment Terms",
         "icon": {
           "color": "#2D72D2",
@@ -1537,24 +1852,24 @@
         "pluralDisplayName": "",
         "primaryKey": "termsId",
         "properties": {
-          "accepts": {
+          "acceptedSchemes": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Accepts",
-            "rid": "ri.PaymentTerms.accepts",
+            "displayName": "AcceptedSchemes",
+            "rid": "ri.PaymentTerms.acceptedSchemes",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "amount": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "Amount",
-            "rid": "ri.PaymentTerms.amount",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PaymentTerms.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1567,18 +1882,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.PaymentTerms.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "currency": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Currency",
-            "rid": "ri.PaymentTerms.currency",
             "status": {
               "type": "active"
             },
@@ -1609,6 +1912,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "expiresAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ExpiresAt",
+            "rid": "ri.PaymentTerms.expiresAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1633,12 +1948,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "paymentMethod": {
+          "maxAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "MaxAmount",
+            "rid": "ri.PaymentTerms.maxAmount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PaymentMethod",
-            "rid": "ri.PaymentTerms.paymentMethod",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PaymentTerms.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PaymentTerms.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1703,7 +2042,7 @@
     "ResourceEndpoint": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1712,10 +2051,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "servedRequests",
-          "cardinality": "MANY",
-          "displayName": "servedRequests",
-          "linkTypeRid": "ri.ResourceEndpoint.endpoint-serves-request.PaymentRequest",
+          "apiName": "targetEndpoint",
+          "cardinality": "ONE",
+          "displayName": "targetEndpoint",
+          "foreignKeyPropertyApiName": "requestId",
+          "linkTypeRid": "ri.PaymentRequest.payment-request-targets-endpoint.ResourceEndpoint",
           "objectTypeApiName": "PaymentRequest",
           "status": "ACTIVE"
         }
@@ -1724,7 +2064,7 @@
         "aliases": [],
         "apiName": "ResourceEndpoint",
         "datasources": [],
-        "description": "A server endpoint that participates in the x402 payment flow, either requiring or accepting payments.",
+        "description": "A registered HTTP endpoint that participates in x402 payment negotiation.",
         "displayName": "Resource Endpoint",
         "icon": {
           "color": "#2D72D2",
@@ -1734,12 +2074,24 @@
         "pluralDisplayName": "",
         "primaryKey": "endpointId",
         "properties": {
-          "acceptsProofs": {
+          "baseAmount": {
             "dataType": {
-              "type": "boolean"
+              "type": "double"
             },
-            "displayName": "AcceptsProofs",
-            "rid": "ri.ResourceEndpoint.acceptsProofs",
+            "displayName": "BaseAmount",
+            "rid": "ri.ResourceEndpoint.baseAmount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ResourceEndpoint.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1806,6 +2158,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsActive",
+            "rid": "ri.ResourceEndpoint.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ResourceEndpoint.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "registeredAt": {
             "dataType": {
               "type": "timestamp"
@@ -1818,12 +2194,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requiresPayment": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "RequiresPayment",
-            "rid": "ri.ResourceEndpoint.requiresPayment",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ResourceEndpoint.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requestId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RequestId",
+            "rid": "ri.ResourceEndpoint.requestId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "supportedSchemes": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SupportedSchemes",
+            "rid": "ri.ResourceEndpoint.supportedSchemes",
             "status": {
               "type": "active"
             },
@@ -1876,7 +2276,7 @@
     "RetryAttempt": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1885,12 +2285,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "authorizedRetry",
+          "apiName": "request",
           "cardinality": "ONE",
-          "displayName": "authorizedRetry",
-          "foreignKeyPropertyApiName": "proofId",
-          "linkTypeRid": "ri.PaymentProof.proof-authorizes-retry.RetryAttempt",
-          "objectTypeApiName": "PaymentProof",
+          "displayName": "request",
+          "foreignKeyPropertyApiName": "requestId",
+          "linkTypeRid": "ri.PaymentRequest.payment-request-has-retry.RetryAttempt",
+          "objectTypeApiName": "PaymentRequest",
           "status": "ACTIVE"
         }
       ],
@@ -1898,7 +2298,7 @@
         "aliases": [],
         "apiName": "RetryAttempt",
         "datasources": [],
-        "description": "A single retry of a payment request after receiving 402 terms and attaching a payment proof.",
+        "description": "A single retry of a payment request after initial 402 handling.",
         "displayName": "Retry Attempt",
         "icon": {
           "color": "#2D72D2",
@@ -1906,14 +2306,38 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "retryId",
+        "primaryKey": "attemptId",
         "properties": {
+          "attemptId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AttemptId",
+            "rid": "ri.RetryAttempt.attemptId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "attemptNumber": {
             "dataType": {
               "type": "integer"
             },
             "displayName": "AttemptNumber",
             "rid": "ri.RetryAttempt.attemptNumber",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RetryAttempt.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1980,48 +2404,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "proofId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProofId",
-            "rid": "ri.RetryAttempt.proofId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RetryAttempt.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "responseStatus": {
+          "outcome": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Outcome",
+            "rid": "ri.RetryAttempt.outcome",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RetryAttempt.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requestId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RequestId",
+            "rid": "ri.RetryAttempt.requestId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "responseCode": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "ResponseStatus",
-            "rid": "ri.RetryAttempt.responseStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "retryId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "RetryId",
-            "rid": "ri.RetryAttempt.retryId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "succeeded": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "Succeeded",
-            "rid": "ri.RetryAttempt.succeeded",
+            "displayName": "ResponseCode",
+            "rid": "ri.RetryAttempt.responseCode",
             "status": {
               "type": "active"
             },
@@ -2055,57 +2491,179 @@
         },
         "rid": "ri.RetryAttempt",
         "status": "ACTIVE",
-        "titleProperty": "retryId"
+        "titleProperty": "attemptId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "x402PaymentProtocolGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "x402PaymentProtocolGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.x402-payment-protocol-to-repository-anchor.PaymentRequest",
+          "objectTypeApiName": "PaymentRequest",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "x402PaymentProtocolDomainItems",
+          "cardinality": "MANY",
+          "displayName": "x402PaymentProtocolDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.x402-payment-protocol-to-canonical-parent.PaymentRequest",
+          "objectTypeApiName": "PaymentRequest",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiX402Sdk",
-    "description": "Ontology for the x402 HTTP payment protocol: agents request resources, receive 402 payment terms, settle via cryptographic proofs, and retry with authorization headers.",
+    "description": "Ontology for HTTP 402 payment negotiation between AI agents and resource endpoints, covering payment requests, proofs, terms, retry attempts, and agent identities.",
     "displayName": "X402 Payment Protocol Ontology",
     "rid": "ri.ontology.main.ontology.network-awai-x402-sdk-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

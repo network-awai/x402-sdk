@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PaymentRequest } from './PaymentRequest.js';
-import type { PaymentProof } from './PaymentProof.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,50 +17,45 @@ import type {
 
 export namespace PaymentTerms {
   export type PropertyKeys =
-    | 'accepts'
-    | 'amount'
+    | 'acceptedSchemes'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'currency'
     | 'egressPermitted'
     | 'executionMode'
+    | 'expiresAt'
     | 'governanceStatus'
     | 'issuedAt'
-    | 'paymentMethod'
+    | 'maxAmount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'requestId'
     | 'termsId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly generatedProofs: PaymentProof.ObjectSet;
-    readonly originatingRequest: $SingleLinkAccessor<PaymentRequest>;
+    readonly requests: $SingleLinkAccessor<PaymentRequest>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Accepts'
+     *   display name: 'AcceptedSchemes'
      */
-    readonly accepts: $PropType['string'] | undefined;
+    readonly acceptedSchemes: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Amount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly amount: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Currency'
-     */
-    readonly currency: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -77,6 +71,12 @@ export namespace PaymentTerms {
     /**
      *   property status: active
      *
+     *   display name: 'ExpiresAt'
+     */
+    readonly expiresAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -89,9 +89,21 @@ export namespace PaymentTerms {
     /**
      *   property status: active
      *
-     *   display name: 'PaymentMethod'
+     *   display name: 'MaxAmount'
      */
-    readonly paymentMethod: $PropType['string'] | undefined;
+    readonly maxAmount: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +158,7 @@ export interface PaymentTerms extends $ObjectTypeDefinition {
     strictProps: PaymentTerms.StrictProps;
     requiredProps: 'termsId';
     apiName: 'PaymentTerms';
-    description: 'The 402 response payload containing payment instructions returned by the server.';
+    description: 'Payment terms issued in a 402 response describing acceptable payment methods and amounts.';
     displayName: 'Payment Terms';
     icon: {
       type: 'blueprint';
@@ -155,14 +167,13 @@ export interface PaymentTerms extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      generatedProofs: $ObjectMetadata.Link<PaymentProof, true>;
-      originatingRequest: $ObjectMetadata.Link<PaymentRequest, false>;
+      requests: $ObjectMetadata.Link<PaymentRequest, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'termsId';
@@ -171,27 +182,21 @@ export interface PaymentTerms extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Accepts'
+       *   display name: 'AcceptedSchemes'
        */
-      accepts: $PropertyDef<'string', 'nullable', 'single'>;
+      acceptedSchemes: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Amount'
+       *   display name: 'CanonicalTargetId'
        */
-      amount: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Currency'
-       */
-      currency: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,6 +212,12 @@ export interface PaymentTerms extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ExpiresAt'
+       */
+      expiresAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -219,9 +230,21 @@ export interface PaymentTerms extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PaymentMethod'
+       *   display name: 'MaxAmount'
        */
-      paymentMethod: $PropertyDef<'string', 'nullable', 'single'>;
+      maxAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace executeRetryAttempt {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    attemptId: {
+      displayName: 'AttemptId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     attemptNumber: {
       displayName: 'AttemptNumber';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -32,7 +44,7 @@ export namespace executeRetryAttempt {
     executedAt: {
       displayName: 'ExecutedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     executionMode: {
@@ -47,29 +59,35 @@ export namespace executeRetryAttempt {
       nullable: false;
       type: 'string';
     };
-    proofId: {
-      displayName: 'ProofId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    responseStatus: {
-      displayName: 'ResponseStatus';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    retryId: {
-      displayName: 'RetryId';
+    outcome: {
+      displayName: 'Outcome';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    succeeded: {
-      displayName: 'Succeeded';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'string';
+    };
+    requestId: {
+      displayName: 'RequestId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    responseCode: {
+      displayName: 'ResponseCode';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +104,34 @@ export namespace executeRetryAttempt {
   };
 
   /**
-   * Records a retry of the original request with the payment proof attached.
+   * Executes a retry of a payment request with the attached proof, recording the outcome.
    */
   export interface Params {
+    readonly attemptId: ActionParam.PrimitiveType<'string'>;
+
     readonly attemptNumber: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly executedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly executedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly proofId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly responseStatus: ActionParam.PrimitiveType<'integer'>;
+    readonly outcome: ActionParam.PrimitiveType<'string'>;
 
-    readonly retryId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly succeeded: ActionParam.PrimitiveType<'boolean'>;
+    readonly requestId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly responseCode?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace executeRetryAttempt {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a retry of the original request with the payment proof attached.
+     * Executes a retry of a payment request with the attached proof, recording the outcome.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: executeRetryAttempt.Params,
@@ -132,29 +156,32 @@ export namespace executeRetryAttempt {
 }
 
 /**
- * Records a retry of the original request with the payment proof attached.
+ * Executes a retry of a payment request with the attached proof, recording the outcome.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} attemptId
  * @param {ActionParam.PrimitiveType<"integer">} attemptNumber
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} [executedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} executedAt
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [proofId]
- * @param {ActionParam.PrimitiveType<"integer">} responseStatus
- * @param {ActionParam.PrimitiveType<"string">} retryId
- * @param {ActionParam.PrimitiveType<"boolean">} succeeded
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} outcome
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [requestId]
+ * @param {ActionParam.PrimitiveType<"integer">} [responseCode]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface executeRetryAttempt extends ActionDefinition<executeRetryAttempt.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'executeRetryAttempt';
-    description: 'Records a retry of the original request with the payment proof attached.';
+    description: 'Executes a retry of a payment request with the attached proof, recording the outcome.';
     displayName: 'Execute Retry Attempt';
     modifiedEntities: {
       RetryAttempt: {

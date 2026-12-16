@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PaymentTerms } from './PaymentTerms.js';
-import type { RetryAttempt } from './RetryAttempt.js';
+import type { PaymentRequest } from './PaymentRequest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,39 @@ import type {
 
 export namespace PaymentProof {
   export type PropertyKeys =
+    | 'amount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'payloadHash'
+    | 'ontologyVerificationState'
     | 'proofId'
-    | 'scheme'
+    | 'repositoryAnchorId'
+    | 'requestId'
     | 'settledAt'
-    | 'signature'
-    | 'termsId'
+    | 'settlementHash'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verified';
 
   export interface Links {
-    readonly authorizingProofs: RetryAttempt.ObjectSet;
-    readonly sourceTerms: $SingleLinkAccessor<PaymentTerms>;
+    readonly request: $SingleLinkAccessor<PaymentRequest>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'Amount'
+     */
+    readonly amount: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,9 +77,9 @@ export namespace PaymentProof {
     /**
      *   property status: active
      *
-     *   display name: 'PayloadHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly payloadHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,9 +89,15 @@ export namespace PaymentProof {
     /**
      *   property status: active
      *
-     *   display name: 'Scheme'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly scheme: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequestId'
+     */
+    readonly requestId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +107,9 @@ export namespace PaymentProof {
     /**
      *   property status: active
      *
-     *   display name: 'Signature'
+     *   display name: 'SettlementHash'
      */
-    readonly signature: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TermsId'
-     */
-    readonly termsId: $PropType['string'] | undefined;
+    readonly settlementHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,6 +122,12 @@ export namespace PaymentProof {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Verified'
+     */
+    readonly verified: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +158,7 @@ export interface PaymentProof extends $ObjectTypeDefinition {
     strictProps: PaymentProof.StrictProps;
     requiredProps: 'proofId';
     apiName: 'PaymentProof';
-    description: 'A cryptographic proof of payment attached to a retried request as an authorization header.';
+    description: 'A cryptographic proof of payment settlement attached to a payment request.';
     displayName: 'Payment Proof';
     icon: {
       type: 'blueprint';
@@ -148,19 +167,30 @@ export interface PaymentProof extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authorizingProofs: $ObjectMetadata.Link<RetryAttempt, true>;
-      sourceTerms: $ObjectMetadata.Link<PaymentTerms, false>;
+      request: $ObjectMetadata.Link<PaymentRequest, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'proofId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'Amount'
+       */
+      amount: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,9 +218,9 @@ export interface PaymentProof extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PayloadHash'
+       *   display name: 'OntologyVerificationState'
        */
-      payloadHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,9 +230,15 @@ export interface PaymentProof extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Scheme'
+       *   display name: 'RepositoryAnchorId'
        */
-      scheme: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequestId'
+       */
+      requestId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +248,9 @@ export interface PaymentProof extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Signature'
+       *   display name: 'SettlementHash'
        */
-      signature: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TermsId'
-       */
-      termsId: $PropertyDef<'string', 'nullable', 'single'>;
+      settlementHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,6 +263,12 @@ export interface PaymentProof extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Verified'
+       */
+      verified: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
     rid: 'ri.PaymentProof';
     status: 'ACTIVE';
