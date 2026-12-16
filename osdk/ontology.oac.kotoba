@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :confirmed)
+  (:as-of "2026-12-16")
   (:authority "network-awai/x402-sdk")
   (:iri-base "https://itonami.cloud/ns/x402-payment-protocol#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :x402-payment-protocol/PaymentRequest
     (:extends [:kotoba/Resource])
-    (:implements [:x402-payment-protocol/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
     (:primary-key :x402-payment-protocol/requestId)
-    (:required [:x402-payment-protocol/requestId :x402-payment-protocol/targetUrl :x402-payment-protocol/httpMethod :x402-payment-protocol/agentId :x402-payment-protocol/endpointId])
-    (:invariant "A PaymentRequest must transition through exactly one PaymentTerms before any RetryAttempt can be created.")
-    (:meaning "Governs the state transitions of a payment request from initiation through 402 receipt to successful retry."))
-
-  (class :x402-payment-protocol/PaymentTerms
-    (:extends [:kotoba/Resource])
-    (:implements [:x402-payment-protocol/DomainGovernedArtifact])
-    (:primary-key :x402-payment-protocol/termsId)
-    (:required [:x402-payment-protocol/termsId :x402-payment-protocol/amount :x402-payment-protocol/currency :x402-payment-protocol/paymentMethod :x402-payment-protocol/accepts :x402-payment-protocol/issuedAt :x402-payment-protocol/requestId])
-    (:invariant "Every PaymentProof must reference exactly one PaymentTerms and its signature must verify against the terms payload hash.")
-    (:meaning "Ensures that payment proofs are cryptographically valid and bound to specific payment terms."))
+    (:required [:x402-payment-protocol/requestId :x402-payment-protocol/endpointUrl :x402-payment-protocol/httpMethod :x402-payment-protocol/submittedAt :x402-payment-protocol/status :x402-payment-protocol/retryCount :x402-payment-protocol/agentId])
+    (:invariant "A PaymentRequest must transition through exactly one terminal state: paid, failed, or expired.")
+    (:meaning "governs the state transitions of a payment request from submission through settlement or expiry"))
 
   (class :x402-payment-protocol/PaymentProof
     (:extends [:kotoba/Resource])
-    (:implements [:x402-payment-protocol/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
     (:primary-key :x402-payment-protocol/proofId)
-    (:required [:x402-payment-protocol/proofId :x402-payment-protocol/signature :x402-payment-protocol/payloadHash :x402-payment-protocol/scheme :x402-payment-protocol/settledAt :x402-payment-protocol/termsId])
-    (:invariant "No two RetryAttempts for the same PaymentRequest may carry the same PaymentProof.proofId.")
-    (:meaning "Prevents duplicate payment settlement for the same request and terms combination."))
+    (:required [:x402-payment-protocol/proofId :x402-payment-protocol/settlementHash :x402-payment-protocol/settledAt :x402-payment-protocol/amount :x402-payment-protocol/verified :x402-payment-protocol/requestId])
+    (:invariant "A PaymentProof's validationDigest must match the SHA-256 digest of the PaymentRequest it settles.")
+    (:meaning "ensures that a PaymentProof is cryptographically bound to its originating PaymentRequest via validation digest"))
 
-  (class :x402-payment-protocol/ResourceEndpoint
+  (class :x402-payment-protocol/PaymentTerms
     (:extends [:kotoba/Resource])
-    (:implements [:x402-payment-protocol/DomainGovernedArtifact])
-    (:primary-key :x402-payment-protocol/endpointId)
-    (:required [:x402-payment-protocol/endpointId :x402-payment-protocol/url :x402-payment-protocol/requiresPayment :x402-payment-protocol/acceptsProofs :x402-payment-protocol/registeredAt])
-    (:invariant "A ResourceEndpoint with requiresPayment=true must also have acceptsProofs=true.")
-    (:meaning "Guards the integrity of resource endpoint registration and its payment capability flags."))
-
-  (class :x402-payment-protocol/AgentIdentity
-    (:extends [:kotoba/Resource])
-    (:implements [:x402-payment-protocol/DomainGovernedArtifact])
-    (:primary-key :x402-payment-protocol/agentId)
-    (:required [:x402-payment-protocol/agentId :x402-payment-protocol/agentName :x402-payment-protocol/sdkVersion :x402-payment-protocol/language :x402-payment-protocol/registeredAt])
-    (:invariant "An AgentIdentity.sdkVersion must match one of the published package versions for its declared language.")
-    (:meaning "Tracks which SDK language binding an agent uses and ensures version consistency."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :x402-payment-protocol/termsId)
+    (:required [:x402-payment-protocol/termsId :x402-payment-protocol/acceptedSchemes :x402-payment-protocol/maxAmount :x402-payment-protocol/issuedAt :x402-payment-protocol/expiresAt :x402-payment-protocol/requestId])
+    (:invariant "A ResourceEndpoint must have at least one supportedScheme before isActive can be set to true.")
+    (:meaning "governs the lifecycle of a ResourceEndpoint from registration through activation and deactivation"))
 
   (class :x402-payment-protocol/RetryAttempt
     (:extends [:kotoba/Resource])
-    (:implements [:x402-payment-protocol/DomainGovernedArtifact])
-    (:primary-key :x402-payment-protocol/retryId)
-    (:required [:x402-payment-protocol/retryId :x402-payment-protocol/attemptNumber :x402-payment-protocol/succeeded :x402-payment-protocol/responseStatus :x402-payment-protocol/executedAt :x402-payment-protocol/proofId])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :x402-payment-protocol/attemptId)
+    (:required [:x402-payment-protocol/attemptId :x402-payment-protocol/attemptNumber :x402-payment-protocol/executedAt :x402-payment-protocol/outcome :x402-payment-protocol/responseCode :x402-payment-protocol/requestId])
+    (:invariant "The retryCount on a PaymentRequest must not exceed the maximum retry budget defined by the protocol.")
+    (:meaning "enforces the maximum number of retry attempts allowed per payment request"))
+
+  (class :x402-payment-protocol/ResourceEndpoint
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :x402-payment-protocol/endpointId)
+    (:required [:x402-payment-protocol/endpointId :x402-payment-protocol/url :x402-payment-protocol/registeredAt :x402-payment-protocol/isActive :x402-payment-protocol/supportedSchemes :x402-payment-protocol/baseAmount :x402-payment-protocol/requestId])
+    (:invariant "An AgentIdentity's totalSettled must equal the sum of all PaymentProof amounts linked through its initiated requests.")
+    (:meaning "tracks cumulative payment activity per AgentIdentity for audit and rate-limiting purposes"))
+
+  (class :x402-payment-protocol/AgentIdentity
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :x402-payment-protocol/agentId)
+    (:required [:x402-payment-protocol/agentId :x402-payment-protocol/displayName :x402-payment-protocol/registeredAt :x402-payment-protocol/isActive :x402-payment-protocol/totalRequests :x402-payment-protocol/totalSettled])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A single retry of a payment request after receiving 402 terms and attaching a payment proof."))
+    (:meaning "An AI agent identity that initiates payment requests and holds payment proofs."))
 
-  (relation :x402-payment-protocol/agentInitiatesRequest
-    (:from :x402-payment-protocol/AgentIdentity)
-    (:to :x402-payment-protocol/PaymentRequest)
-    (:foreign-key :x402-payment-protocol/agentId))
+  (relation :x402-payment-protocol/paymentRequestHasProof
+    (:from :x402-payment-protocol/PaymentRequest)
+    (:to :x402-payment-protocol/PaymentProof)
+    (:foreign-key :x402-payment-protocol/requestId))
 
-  (relation :x402-payment-protocol/requestReceivesTerms
+  (relation :x402-payment-protocol/paymentRequestReceivedTerms
     (:from :x402-payment-protocol/PaymentRequest)
     (:to :x402-payment-protocol/PaymentTerms)
     (:foreign-key :x402-payment-protocol/requestId))
 
-  (relation :x402-payment-protocol/termsProduceProof
-    (:from :x402-payment-protocol/PaymentTerms)
-    (:to :x402-payment-protocol/PaymentProof)
-    (:foreign-key :x402-payment-protocol/termsId))
-
-  (relation :x402-payment-protocol/proofAuthorizesRetry
-    (:from :x402-payment-protocol/PaymentProof)
+  (relation :x402-payment-protocol/paymentRequestHasRetry
+    (:from :x402-payment-protocol/PaymentRequest)
     (:to :x402-payment-protocol/RetryAttempt)
-    (:foreign-key :x402-payment-protocol/proofId))
+    (:foreign-key :x402-payment-protocol/requestId))
 
-  (relation :x402-payment-protocol/endpointServesRequest
-    (:from :x402-payment-protocol/ResourceEndpoint)
+  (relation :x402-payment-protocol/paymentRequestTargetsEndpoint
+    (:from :x402-payment-protocol/PaymentRequest)
+    (:to :x402-payment-protocol/ResourceEndpoint)
+    (:foreign-key :x402-payment-protocol/requestId))
+
+  (relation :x402-payment-protocol/agentInitiatedRequest
+    (:from :x402-payment-protocol/AgentIdentity)
     (:to :x402-payment-protocol/PaymentRequest)
-    (:foreign-key :x402-payment-protocol/endpointId))
+    (:foreign-key :x402-payment-protocol/agentId))
+
+  (cross-relation :x402-payment-protocol/x402PaymentProtocolToRepositoryAnchor
+    (:from :x402-payment-protocol/PaymentRequest)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :x402-payment-protocol/repositoryAnchorId))
+
+  (cross-relation :x402-payment-protocol/x402PaymentProtocolToCanonicalParent
+    (:from :x402-payment-protocol/PaymentRequest)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :x402-payment-protocol/canonicalTargetId))
 
   (action :x402-payment-protocol/submit-payment-request
     (:target :x402-payment-protocol/PaymentRequest)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new payment request from an agent targeting a resource endpoint."))
+    (:meaning "Creates a new payment request targeting a resource endpoint, initiating the 402 negotiation flow."))
 
   (action :x402-payment-protocol/issue-payment-terms
     (:target :x402-payment-protocol/PaymentTerms)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records the 402 response terms issued by a server in response to a payment request."))
+    (:meaning "Issues payment terms in response to a payment request, specifying accepted schemes and amounts."))
 
   (action :x402-payment-protocol/settle-payment-proof
     (:target :x402-payment-protocol/PaymentProof)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records a cryptographic payment proof generated after settling the required amount."))
+    (:meaning "Records a settled payment proof and marks the associated payment request as paid."))
 
   (action :x402-payment-protocol/execute-retry-attempt
     (:target :x402-payment-protocol/RetryAttempt)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records a retry of the original request with the payment proof attached."))
+    (:meaning "Executes a retry of a payment request with the attached proof, recording the outcome."))
 
   (action :x402-payment-protocol/register-resource-endpoint
     (:target :x402-payment-protocol/ResourceEndpoint)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new resource endpoint that participates in the x402 payment flow."))
+    (:meaning "Registers a new HTTP resource endpoint for x402 payment negotiation."))
 
 )

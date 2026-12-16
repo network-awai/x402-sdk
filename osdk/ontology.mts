@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/x402-sdk under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,45 +128,25 @@ export const objPaymentRequest = defineObject({
   apiName: "PaymentRequest",
   displayName: "Payment Request",
   pluralDisplayName: "Payment Requests",
-  description: "An HTTP request from an AI agent targeting a resource that may require payment via the 402 flow.",
+  description: "An HTTP request that triggered a 402 response and initiated payment negotiation.",
   primaryKeyPropertyApiName: "requestId",
   titlePropertyApiName: "requestId",
   implementsInterfaces: interfaceMapping,
   properties: {
     requestId: str(),
-    targetUrl: str(),
+    endpointUrl: str(),
     httpMethod: str(),
+    submittedAt: ts(),
+    status: str(),
+    retryCount: int(),
     agentId: str(),
-    endpointId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objPaymentTerms = defineObject({
-  apiName: "PaymentTerms",
-  displayName: "Payment Terms",
-  pluralDisplayName: "Payment Termses",
-  description: "The 402 response payload containing payment instructions returned by the server.",
-  primaryKeyPropertyApiName: "termsId",
-  titlePropertyApiName: "termsId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    termsId: str(),
-    amount: dbl(),
-    currency: str(),
-    paymentMethod: str(),
-    accepts: str(),
-    issuedAt: ts(),
-    requestId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,67 +156,51 @@ export const objPaymentProof = defineObject({
   apiName: "PaymentProof",
   displayName: "Payment Proof",
   pluralDisplayName: "Payment Proofs",
-  description: "A cryptographic proof of payment attached to a retried request as an authorization header.",
+  description: "A cryptographic proof of payment settlement attached to a payment request.",
   primaryKeyPropertyApiName: "proofId",
   titlePropertyApiName: "proofId",
   implementsInterfaces: interfaceMapping,
   properties: {
     proofId: str(),
-    signature: str(),
-    payloadHash: str(),
-    scheme: str(),
+    settlementHash: str(),
     settledAt: ts(),
+    amount: dbl(),
+    verified: bool(),
+    requestId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objPaymentTerms = defineObject({
+  apiName: "PaymentTerms",
+  displayName: "Payment Terms",
+  pluralDisplayName: "Payment Termses",
+  description: "Payment terms issued in a 402 response describing acceptable payment methods and amounts.",
+  primaryKeyPropertyApiName: "termsId",
+  titlePropertyApiName: "termsId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
     termsId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objResourceEndpoint = defineObject({
-  apiName: "ResourceEndpoint",
-  displayName: "Resource Endpoint",
-  pluralDisplayName: "Resource Endpoints",
-  description: "A server endpoint that participates in the x402 payment flow, either requiring or accepting payments.",
-  primaryKeyPropertyApiName: "endpointId",
-  titlePropertyApiName: "endpointId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    endpointId: str(),
-    url: str(),
-    requiresPayment: bool(),
-    acceptsProofs: bool(),
-    registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAgentIdentity = defineObject({
-  apiName: "AgentIdentity",
-  displayName: "Agent Identity",
-  pluralDisplayName: "Agent Identitys",
-  description: "An AI agent that uses the x402 SDK to make payment-enabled requests.",
-  primaryKeyPropertyApiName: "agentId",
-  titlePropertyApiName: "agentId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    agentId: str(),
-    agentName: str(),
-    sdkVersion: str(),
-    language: str(),
-    registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    acceptedSchemes: str(),
+    maxAmount: dbl(),
+    issuedAt: ts(),
+    expiresAt: ts(),
+    requestId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -202,28 +210,178 @@ export const objRetryAttempt = defineObject({
   apiName: "RetryAttempt",
   displayName: "Retry Attempt",
   pluralDisplayName: "Retry Attempts",
-  description: "A single retry of a payment request after receiving 402 terms and attaching a payment proof.",
-  primaryKeyPropertyApiName: "retryId",
-  titlePropertyApiName: "retryId",
+  description: "A single retry of a payment request after initial 402 handling.",
+  primaryKeyPropertyApiName: "attemptId",
+  titlePropertyApiName: "attemptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    retryId: str(),
+    attemptId: str(),
     attemptNumber: int(),
-    succeeded: bool(),
-    responseStatus: int(),
     executedAt: ts(),
-    proofId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    outcome: str(),
+    responseCode: int(),
+    requestId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkAgentInitiatesRequest = defineLink({
-  apiName: "agentInitiatesRequest",
+export const objResourceEndpoint = defineObject({
+  apiName: "ResourceEndpoint",
+  displayName: "Resource Endpoint",
+  pluralDisplayName: "Resource Endpoints",
+  description: "A registered HTTP endpoint that participates in x402 payment negotiation.",
+  primaryKeyPropertyApiName: "endpointId",
+  titlePropertyApiName: "endpointId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    endpointId: str(),
+    url: str(),
+    registeredAt: ts(),
+    isActive: bool(),
+    supportedSchemes: str(),
+    baseAmount: dbl(),
+    requestId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objAgentIdentity = defineObject({
+  apiName: "AgentIdentity",
+  displayName: "Agent Identity",
+  pluralDisplayName: "Agent Identitys",
+  description: "An AI agent identity that initiates payment requests and holds payment proofs.",
+  primaryKeyPropertyApiName: "agentId",
+  titlePropertyApiName: "agentId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    agentId: str(),
+    displayName: str(),
+    registeredAt: ts(),
+    isActive: bool(),
+    totalRequests: int(),
+    totalSettled: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkPaymentRequestHasProof = defineLink({
+  apiName: "paymentRequestHasProof",
+  one: {
+    object: objPaymentRequest,
+    metadata: {
+      apiName: "proofs",
+      displayName: "proofs",
+      pluralDisplayName: "proofs",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPaymentProof,
+    metadata: {
+      apiName: "request",
+      displayName: "request",
+      pluralDisplayName: "request",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "requestId",
+});
+
+export const linkPaymentRequestReceivedTerms = defineLink({
+  apiName: "paymentRequestReceivedTerms",
+  one: {
+    object: objPaymentRequest,
+    metadata: {
+      apiName: "terms",
+      displayName: "terms",
+      pluralDisplayName: "terms",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPaymentTerms,
+    metadata: {
+      apiName: "requests",
+      displayName: "requests",
+      pluralDisplayName: "requests",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "requestId",
+});
+
+export const linkPaymentRequestHasRetry = defineLink({
+  apiName: "paymentRequestHasRetry",
+  one: {
+    object: objPaymentRequest,
+    metadata: {
+      apiName: "retryAttempts",
+      displayName: "retryAttempts",
+      pluralDisplayName: "retryAttempts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRetryAttempt,
+    metadata: {
+      apiName: "request",
+      displayName: "request",
+      pluralDisplayName: "request",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "requestId",
+});
+
+export const linkPaymentRequestTargetsEndpoint = defineLink({
+  apiName: "paymentRequestTargetsEndpoint",
+  one: {
+    object: objPaymentRequest,
+    metadata: {
+      apiName: "requests",
+      displayName: "requests",
+      pluralDisplayName: "requests",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objResourceEndpoint,
+    metadata: {
+      apiName: "targetEndpoint",
+      displayName: "targetEndpoint",
+      pluralDisplayName: "targetEndpoint",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "requestId",
+});
+
+export const linkAgentInitiatedRequest = defineLink({
+  apiName: "agentInitiatedRequest",
   one: {
     object: objAgentIdentity,
     metadata: {
@@ -245,109 +403,63 @@ export const linkAgentInitiatesRequest = defineLink({
   manyForeignKeyProperty: "agentId",
 });
 
-export const linkRequestReceivesTerms = defineLink({
-  apiName: "requestReceivesTerms",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "x402PaymentProtocolToRepositoryAnchor",
   one: {
-    object: objPaymentRequest,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "receivedTerms",
-      displayName: "receivedTerms",
-      pluralDisplayName: "receivedTerms",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objPaymentTerms,
-    metadata: {
-      apiName: "originatingRequest",
-      displayName: "originatingRequest",
-      pluralDisplayName: "originatingRequest",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "requestId",
-});
-
-export const linkTermsProduceProof = defineLink({
-  apiName: "termsProduceProof",
-  one: {
-    object: objPaymentTerms,
-    metadata: {
-      apiName: "generatedProofs",
-      displayName: "generatedProofs",
-      pluralDisplayName: "generatedProofs",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objPaymentProof,
-    metadata: {
-      apiName: "sourceTerms",
-      displayName: "sourceTerms",
-      pluralDisplayName: "sourceTerms",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "termsId",
-});
-
-export const linkProofAuthorizesRetry = defineLink({
-  apiName: "proofAuthorizesRetry",
-  one: {
-    object: objPaymentProof,
-    metadata: {
-      apiName: "authorizingProofs",
-      displayName: "authorizingProofs",
-      pluralDisplayName: "authorizingProofs",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objRetryAttempt,
-    metadata: {
-      apiName: "authorizedRetry",
-      displayName: "authorizedRetry",
-      pluralDisplayName: "authorizedRetry",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "proofId",
-});
-
-export const linkEndpointServesRequest = defineLink({
-  apiName: "endpointServesRequest",
-  one: {
-    object: objResourceEndpoint,
-    metadata: {
-      apiName: "servedRequests",
-      displayName: "servedRequests",
-      pluralDisplayName: "servedRequests",
+      apiName: "x402PaymentProtocolGovernedRecords",
+      displayName: "x402PaymentProtocolGovernedRecords",
+      pluralDisplayName: "x402PaymentProtocolGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objPaymentRequest,
     metadata: {
-      apiName: "servingEndpoint",
-      displayName: "servingEndpoint",
-      pluralDisplayName: "servingEndpoint",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "endpointId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "x402PaymentProtocolToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "x402PaymentProtocolDomainItems",
+      displayName: "x402PaymentProtocolDomainItems",
+      pluralDisplayName: "x402PaymentProtocolDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPaymentRequest,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionSubmitPaymentRequest = defineCreateObjectAction({
   objectType: objPaymentRequest,
   apiName: "submit-payment-request",
   displayName: "Submit Payment Request",
-  description: "Creates a new payment request from an agent targeting a resource endpoint.",
+  description: "Creates a new payment request targeting a resource endpoint, initiating the 402 negotiation flow.",
   status: "active",
   parameterConfiguration: {
     requestId: reqStr(),
-    targetUrl: reqStr(),
+    endpointUrl: reqStr(),
     httpMethod: reqStr(),
-    agentId: reqStr(),
+    submittedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -360,13 +472,13 @@ export const actionIssuePaymentTerms = defineCreateObjectAction({
   objectType: objPaymentTerms,
   apiName: "issue-payment-terms",
   displayName: "Issue Payment Terms",
-  description: "Records the 402 response terms issued by a server in response to a payment request.",
+  description: "Issues payment terms in response to a payment request, specifying accepted schemes and amounts.",
   status: "active",
   parameterConfiguration: {
     termsId: reqStr(),
-    amount: reqDbl(),
-    currency: reqStr(),
-    paymentMethod: reqStr(),
+    acceptedSchemes: reqStr(),
+    maxAmount: reqDbl(),
+    issuedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -379,13 +491,13 @@ export const actionSettlePaymentProof = defineCreateObjectAction({
   objectType: objPaymentProof,
   apiName: "settle-payment-proof",
   displayName: "Settle Payment Proof",
-  description: "Records a cryptographic payment proof generated after settling the required amount.",
+  description: "Records a settled payment proof and marks the associated payment request as paid.",
   status: "active",
   parameterConfiguration: {
     proofId: reqStr(),
-    signature: reqStr(),
-    payloadHash: reqStr(),
-    scheme: reqStr(),
+    settlementHash: reqStr(),
+    settledAt: reqTs(),
+    amount: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -398,13 +510,13 @@ export const actionExecuteRetryAttempt = defineCreateObjectAction({
   objectType: objRetryAttempt,
   apiName: "execute-retry-attempt",
   displayName: "Execute Retry Attempt",
-  description: "Records a retry of the original request with the payment proof attached.",
+  description: "Executes a retry of a payment request with the attached proof, recording the outcome.",
   status: "active",
   parameterConfiguration: {
-    retryId: reqStr(),
+    attemptId: reqStr(),
     attemptNumber: reqInt(),
-    succeeded: reqBool(),
-    responseStatus: reqInt(),
+    executedAt: reqTs(),
+    outcome: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -417,13 +529,13 @@ export const actionRegisterResourceEndpoint = defineCreateObjectAction({
   objectType: objResourceEndpoint,
   apiName: "register-resource-endpoint",
   displayName: "Register Resource Endpoint",
-  description: "Registers a new resource endpoint that participates in the x402 payment flow.",
+  description: "Registers a new HTTP resource endpoint for x402 payment negotiation.",
   status: "active",
   parameterConfiguration: {
     endpointId: reqStr(),
     url: reqStr(),
-    requiresPayment: reqBool(),
-    acceptsProofs: reqBool(),
+    registeredAt: reqTs(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

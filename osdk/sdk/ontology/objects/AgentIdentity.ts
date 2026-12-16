@@ -18,14 +18,18 @@ import type {
 export namespace AgentIdentity {
   export type PropertyKeys =
     | 'agentId'
-    | 'agentName'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'displayName'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'language'
+    | 'isActive'
+    | 'ontologyVerificationState'
     | 'registeredAt'
-    | 'sdkVersion'
+    | 'repositoryAnchorId'
+    | 'totalRequests'
+    | 'totalSettled'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -43,15 +47,21 @@ export namespace AgentIdentity {
     /**
      *   property status: active
      *
-     *   display name: 'AgentName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly agentName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DisplayName'
+     */
+    readonly displayName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,9 +83,15 @@ export namespace AgentIdentity {
     /**
      *   property status: active
      *
-     *   display name: 'Language'
+     *   display name: 'IsActive'
      */
-    readonly language: $PropType['string'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +101,21 @@ export namespace AgentIdentity {
     /**
      *   property status: active
      *
-     *   display name: 'SdkVersion'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sdkVersion: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalRequests'
+     */
+    readonly totalRequests: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalSettled'
+     */
+    readonly totalSettled: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface AgentIdentity extends $ObjectTypeDefinition {
     strictProps: AgentIdentity.StrictProps;
     requiredProps: 'agentId';
     apiName: 'AgentIdentity';
-    description: 'An AI agent that uses the x402 SDK to make payment-enabled requests.';
+    description: 'An AI agent identity that initiates payment requests and holds payment proofs.';
     displayName: 'Agent Identity';
     icon: {
       type: 'blueprint';
@@ -139,10 +167,10 @@ export interface AgentIdentity extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       initiatedRequests: $ObjectMetadata.Link<PaymentRequest, true>;
@@ -160,15 +188,21 @@ export interface AgentIdentity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AgentName'
+       *   display name: 'CanonicalTargetId'
        */
-      agentName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DisplayName'
+       */
+      displayName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,9 +224,15 @@ export interface AgentIdentity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Language'
+       *   display name: 'IsActive'
        */
-      language: $PropertyDef<'string', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +242,21 @@ export interface AgentIdentity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SdkVersion'
+       *   display name: 'RepositoryAnchorId'
        */
-      sdkVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalRequests'
+       */
+      totalRequests: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalSettled'
+       */
+      totalSettled: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

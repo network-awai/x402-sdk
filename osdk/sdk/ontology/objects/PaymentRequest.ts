@@ -1,9 +1,13 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AgentIdentity } from './AgentIdentity.js';
+import type { PaymentProof } from './PaymentProof.js';
 import type { PaymentTerms } from './PaymentTerms.js';
+import type { RetryAttempt } from './RetryAttempt.js';
 import type { ResourceEndpoint } from './ResourceEndpoint.js';
+import type { AgentIdentity } from './AgentIdentity.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,21 +24,30 @@ import type {
 export namespace PaymentRequest {
   export type PropertyKeys =
     | 'agentId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'endpointId'
+    | 'endpointUrl'
     | 'executionMode'
     | 'governanceStatus'
     | 'httpMethod'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'requestId'
-    | 'targetUrl'
+    | 'retryCount'
+    | 'status'
+    | 'submittedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly initiatingAgent: $SingleLinkAccessor<AgentIdentity>;
-    readonly receivedTerms: PaymentTerms.ObjectSet;
-    readonly servingEndpoint: $SingleLinkAccessor<ResourceEndpoint>;
+    readonly proofs: PaymentProof.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly requests: ResourceEndpoint.ObjectSet;
+    readonly retryAttempts: RetryAttempt.ObjectSet;
+    readonly terms: PaymentTerms.ObjectSet;
   }
 
   export interface Props {
@@ -44,6 +57,12 @@ export namespace PaymentRequest {
      *   display name: 'AgentId'
      */
     readonly agentId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -59,9 +78,9 @@ export namespace PaymentRequest {
     /**
      *   property status: active
      *
-     *   display name: 'EndpointId'
+     *   display name: 'EndpointUrl'
      */
-    readonly endpointId: $PropType['string'] | undefined;
+    readonly endpointUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,15 +102,39 @@ export namespace PaymentRequest {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RequestId'
      */
     readonly requestId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'TargetUrl'
+     *   display name: 'RetryCount'
      */
-    readonly targetUrl: $PropType['string'] | undefined;
+    readonly retryCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SubmittedAt'
+     */
+    readonly submittedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +177,7 @@ export interface PaymentRequest extends $ObjectTypeDefinition {
     strictProps: PaymentRequest.StrictProps;
     requiredProps: 'requestId';
     apiName: 'PaymentRequest';
-    description: 'An HTTP request from an AI agent targeting a resource that may require payment via the 402 flow.';
+    description: 'An HTTP request that triggered a 402 response and initiated payment negotiation.';
     displayName: 'Payment Request';
     icon: {
       type: 'blueprint';
@@ -143,15 +186,19 @@ export interface PaymentRequest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       initiatingAgent: $ObjectMetadata.Link<AgentIdentity, false>;
-      receivedTerms: $ObjectMetadata.Link<PaymentTerms, true>;
-      servingEndpoint: $ObjectMetadata.Link<ResourceEndpoint, false>;
+      proofs: $ObjectMetadata.Link<PaymentProof, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      requests: $ObjectMetadata.Link<ResourceEndpoint, true>;
+      retryAttempts: $ObjectMetadata.Link<RetryAttempt, true>;
+      terms: $ObjectMetadata.Link<PaymentTerms, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'requestId';
@@ -163,6 +210,12 @@ export interface PaymentRequest extends $ObjectTypeDefinition {
        *   display name: 'AgentId'
        */
       agentId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,9 +231,9 @@ export interface PaymentRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EndpointId'
+       *   display name: 'EndpointUrl'
        */
-      endpointId: $PropertyDef<'string', 'nullable', 'single'>;
+      endpointUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,15 +255,39 @@ export interface PaymentRequest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RequestId'
        */
       requestId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetUrl'
+       *   display name: 'RetryCount'
        */
-      targetUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      retryCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SubmittedAt'
+       */
+      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

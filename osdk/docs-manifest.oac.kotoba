@@ -1,0 +1,48 @@
+; Markdown Documentation OaC Manifest for network-awai/x402-sdk
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.x402paymentprotocol.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/x402-sdk")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 6)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 7169)
+    (:md/sha256 "29b5846af89b7d2a037a52f08968d223447a5c55e14bddb7d63935038af35864"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "packages/go/README.md")
+    (:md/role :readme)
+    (:md/bytes 5628)
+    (:md/sha256 "05e11678b4249233440ec5c125ab874df82b6cf70dcd35dd65d7a36b7d62cd55"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "packages/python/README.md")
+    (:md/role :readme)
+    (:md/bytes 5628)
+    (:md/sha256 "05e11678b4249233440ec5c125ab874df82b6cf70dcd35dd65d7a36b7d62cd55"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "packages/rust/README.md")
+    (:md/role :readme)
+    (:md/bytes 5628)
+    (:md/sha256 "05e11678b4249233440ec5c125ab874df82b6cf70dcd35dd65d7a36b7d62cd55"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "packages/typescript/README.md")
+    (:md/role :readme)
+    (:md/bytes 7169)
+    (:md/sha256 "29b5846af89b7d2a037a52f08968d223447a5c55e14bddb7d63935038af35864"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "spec/wire.md")
+    (:md/role :spec)
+    (:md/bytes 2711)
+    (:md/sha256 "1fac631d1998c717aafd88bd1187fc0d4855d5a859465f3960096966dc708e9b"))
+
+)

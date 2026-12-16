@@ -17,29 +17,40 @@ import type {
 
 export namespace ResourceEndpoint {
   export type PropertyKeys =
-    | 'acceptsProofs'
+    | 'baseAmount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'endpointId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isActive'
+    | 'ontologyVerificationState'
     | 'registeredAt'
-    | 'requiresPayment'
+    | 'repositoryAnchorId'
+    | 'requestId'
+    | 'supportedSchemes'
     | 'updatedAt'
     | 'url'
     | 'validationDigest';
 
   export interface Links {
-    readonly servedRequests: PaymentRequest.ObjectSet;
+    readonly targetEndpoint: $SingleLinkAccessor<PaymentRequest>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AcceptsProofs'
+     *   display name: 'BaseAmount'
      */
-    readonly acceptsProofs: $PropType['boolean'] | undefined;
+    readonly baseAmount: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,15 +84,39 @@ export namespace ResourceEndpoint {
     /**
      *   property status: active
      *
+     *   display name: 'IsActive'
+     */
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RegisteredAt'
      */
     readonly registeredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequiresPayment'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly requiresPayment: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequestId'
+     */
+    readonly requestId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SupportedSchemes'
+     */
+    readonly supportedSchemes: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +165,7 @@ export interface ResourceEndpoint extends $ObjectTypeDefinition {
     strictProps: ResourceEndpoint.StrictProps;
     requiredProps: 'endpointId';
     apiName: 'ResourceEndpoint';
-    description: 'A server endpoint that participates in the x402 payment flow, either requiring or accepting payments.';
+    description: 'A registered HTTP endpoint that participates in x402 payment negotiation.';
     displayName: 'Resource Endpoint';
     icon: {
       type: 'blueprint';
@@ -139,13 +174,13 @@ export interface ResourceEndpoint extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      servedRequests: $ObjectMetadata.Link<PaymentRequest, true>;
+      targetEndpoint: $ObjectMetadata.Link<PaymentRequest, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'endpointId';
@@ -154,9 +189,15 @@ export interface ResourceEndpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AcceptsProofs'
+       *   display name: 'BaseAmount'
        */
-      acceptsProofs: $PropertyDef<'boolean', 'nullable', 'single'>;
+      baseAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,15 +231,39 @@ export interface ResourceEndpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsActive'
+       */
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RegisteredAt'
        */
       registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequiresPayment'
+       *   display name: 'RepositoryAnchorId'
        */
-      requiresPayment: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequestId'
+       */
+      requestId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SupportedSchemes'
+       */
+      supportedSchemes: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

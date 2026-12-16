@@ -11,29 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace issuePaymentTerms {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    accepts: {
-      displayName: 'Accepts';
+    acceptedSchemes: {
+      displayName: 'AcceptedSchemes';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
-    };
-    amount: {
-      displayName: 'Amount';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    currency: {
-      displayName: 'Currency';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,6 +41,12 @@ export namespace issuePaymentTerms {
       nullable: false;
       type: 'string';
     };
+    expiresAt: {
+      displayName: 'ExpiresAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -56,13 +56,25 @@ export namespace issuePaymentTerms {
     issuedAt: {
       displayName: 'IssuedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    paymentMethod: {
-      displayName: 'PaymentMethod';
+    maxAmount: {
+      displayName: 'MaxAmount';
       multiplicity: false;
       nullable: false;
+      type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     requestId: {
@@ -92,26 +104,30 @@ export namespace issuePaymentTerms {
   };
 
   /**
-   * Records the 402 response terms issued by a server in response to a payment request.
+   * Issues payment terms in response to a payment request, specifying accepted schemes and amounts.
    */
   export interface Params {
-    readonly accepts?: ActionParam.PrimitiveType<'string'> | null;
+    readonly acceptedSchemes: ActionParam.PrimitiveType<'string'>;
 
-    readonly amount: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly currency: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly expiresAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly issuedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly issuedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly paymentMethod: ActionParam.PrimitiveType<'string'>;
+    readonly maxAmount: ActionParam.PrimitiveType<'double'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly requestId?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -125,7 +141,7 @@ export namespace issuePaymentTerms {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records the 402 response terms issued by a server in response to a payment request.
+     * Issues payment terms in response to a payment request, specifying accepted schemes and amounts.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: issuePaymentTerms.Params,
@@ -140,21 +156,23 @@ export namespace issuePaymentTerms {
 }
 
 /**
- * Records the 402 response terms issued by a server in response to a payment request.
+ * Issues payment terms in response to a payment request, specifying accepted schemes and amounts.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [accepts]
- * @param {ActionParam.PrimitiveType<"double">} amount
+ * @param {ActionParam.PrimitiveType<"string">} acceptedSchemes
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} currency
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} [expiresAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [issuedAt]
- * @param {ActionParam.PrimitiveType<"string">} paymentMethod
+ * @param {ActionParam.PrimitiveType<"timestamp">} issuedAt
+ * @param {ActionParam.PrimitiveType<"double">} maxAmount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} [requestId]
  * @param {ActionParam.PrimitiveType<"string">} termsId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -163,7 +181,7 @@ export namespace issuePaymentTerms {
 export interface issuePaymentTerms extends ActionDefinition<issuePaymentTerms.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'issuePaymentTerms';
-    description: 'Records the 402 response terms issued by a server in response to a payment request.';
+    description: 'Issues payment terms in response to a payment request, specifying accepted schemes and amounts.';
     displayName: 'Issue Payment Terms';
     modifiedEntities: {
       PaymentTerms: {
